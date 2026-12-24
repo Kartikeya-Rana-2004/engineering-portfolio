@@ -1,0 +1,9 @@
+@font-face { font-family: "Schibsted Grotesk"; src: url("@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+/* Taxi yellow and street-sign black, from the New York data the first project uses. */
+:root {
+  --face: "Schibsted Grotesk", system-ui, sans-serif;
+  --bg: #ffffff; --panel: #ffffff; --wash: #f1f1ee; --ink: #121210; --soft: #595953; --line: #deded8; --line-strong: #aeaea6;
+  --accent: #121210; --on-accent: #ffffff; --taxi: #ffcd1c; --stop: #c4290a;
+}
+/* This face gives commas a full digit width in tabular mode. */
+:where(body) .num:not(table), .tabular-nums { font-variant-numeric: normal !important; }

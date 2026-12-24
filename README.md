@@ -1,73 +1,34 @@
-# Distributed Data Systems & Reliability Portfolio
+# Data engineering portfolio
 
-[![Live Interactive Showcase](https://img.shields.io/badge/Live%20Showcase-GitHub%20Pages-00d4ff?style=for-the-badge&logo=google-chrome)](https://kartikeya-rana-2004.github.io/engineering-portfolio/)
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue?style=for-the-badge&logo=python)](https://www.python.org/)
-[![Unit Tests](https://img.shields.io/badge/Tests-63%2F63%20Passing-brightgreen?style=for-the-badge&logo=githubactions)](https://github.com/Kartikeya-Rana-2004/engineering-portfolio/actions)
-[![Architecture](https://img.shields.io/badge/Architecture-Medallion%20%7C%20Outbox%20CDC%20%7C%20Data%20Contracts-purple?style=for-the-badge)](https://github.com/Kartikeya-Rana-2004/engineering-portfolio)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
+Five small Python systems, each built around one way data pipelines go wrong: repeated files, broken rows, lost messages, half-written batches and models that look better than they are.
 
-A suite of five production-grade data engineering, distributed messaging, and machine learning systems engineered to resolve industry failure modes: **silent schema drift, duplicate event aggregation, partial cloud batch failures, and training-serving leakage**.
+**[Try them in your browser](https://kartikeya-rana-2004.github.io/engineering-portfolio/)**
 
-All projects run offline with **zero cloud costs**, featuring 100% deterministic local testability, SQLite ACID transactions, and comprehensive continuous integration.
+| Project | Problem | What it does |
+| :--- | :--- | :--- |
+| [CivicFlow](docs/civicflow.md) | Records repeat, change and arrive broken | Stores raw files, rejects bad rows with a reason, and updates only what changed |
+| [ContractWatch](docs/contractwatch.md) | A supplier changes a file without warning | Checks rows against a versioned contract and exits with an error when they don't match |
+| [LedgerStream](docs/ledgerstream.md) | A database saves but its message is lost | Saves each change and its event in one transaction, then applies events once |
+| [AWSFlow](docs/awsflow.md) | A cloud job stops halfway | Writes a completion marker last, so readers skip unfinished batches |
+| [DemandServe](docs/demandserve.md) | A model is tested on data it shouldn't have seen | Splits by date, compares with simple guesses, and serves predictions over HTTP |
 
----
+## Results
 
-## 🚀 Live Interactive Showcase
+All of these come from saved runs in [`evidence/`](evidence/).
 
-👉 **Explore the live interactive web demo:** [**https://kartikeya-rana-2004.github.io/engineering-portfolio/**](https://kartikeya-rana-2004.github.io/engineering-portfolio/)
+- **CivicFlow:** loaded 12,000 New York City service requests. It accepted 11,998 and rejected 2 that were closed before they were created. Loading the file again added 0 and left 11,998 unchanged.
+- **AWSFlow:** accepted the same 11,998 rows in a local run against a stand-in for S3. It has not been deployed to AWS.
+- **DemandServe:** roughly ties with a simple guess, as the table shows.
 
-- **CivicFlow Simulator:** Test live batch ingestion, simulated network spikes, and dead-letter quarantine for malformed payloads.
-- **ContractWatch Drift Validator:** Inject breaking schema changes and nullity spikes into JSON data contracts with instant diff reporting.
-- **AWSFlow Architecture Explorer:** Interactive cloud node topology detailing EventBridge, SQS dead-letter policies, Lambda workers, and Athena partition projections.
-- **LedgerStream Outbox Lab:** Simulate injected database crashes mid-transaction to verify zero dual-write divergence and 100% idempotent replay deduplication.
-- **DemandServe ML Inference Engine:** Real-time bike demand prediction with standardized Ridge coefficients, confidence intervals, and sub-10ms response latencies.
+| Bike rental forecast, last 144 days of 2012 | Average miss | RMSE |
+| :--- | ---: | ---: |
+| DemandServe (ridge regression) | 898.5 | 1,242.9 |
+| Same as yesterday | 891.4 | 1,295.1 |
+| Same day last week | 1,218.7 | 1,777.9 |
 
----
+The model has fewer very large misses. Its average miss is slightly worse than repeating yesterday's count.
 
-## 🏛️ Systems Overview
-
-| Project | Core Problem Addressed | Engineering Architecture & Implemented Behavior | Key Benchmark |
-| :--- | :--- | :--- | :--- |
-| **[CivicFlow](docs/civicflow.md)** | Operational data contains asynchronous corrections and invalid records | Bounded API extraction, immutable Bronze raw batches with SHA-256 manifests, transactional keyed upserts, dead-letter quarantine, audit lineage, and Gold SLA aggregation. | **0.00% Data Loss**, 100% Idempotent Replay |
-| **[ContractWatch](docs/contractwatch.md)** | Upstream API and schema changes silently corrupt downstream data warehouses | Versioned JSON data contracts, observed-schema statistical profiling, type mutation & missingness drift detection, machine-readable validation reports, and non-zero CI exit codes. | **Sub-second Schema Gate**, 100% Anomaly Catch |
-| **[AWSFlow](docs/awsflow.md)** | Cloud events repeat or fail halfway through an ingestion batch | Event-driven AWS S3, EventBridge, SQS with Dead-Letter Queues (DLQ), commit-last manifests, Glue Data Catalog, Athena partition projection, and least-privilege CloudFormation IAM. | **Zero Glue Crawler Latency**, Atomic Commits |
-| **[LedgerStream](docs/ledgerstream.md)** | Primary databases and downstream event streams diverge (dual-write dilemma) | Transactional outbox pattern, durable monotonic checkpoint sequences, replay deduplication receipts, entity versions, and retained delete tombstones. | **Zero Dual-Write Skew**, 100% Rollback Isolation |
-| **[DemandServe](docs/demandserve.md)** | ML models suffer from lookahead bias and training-serving feature drift | Chronological evaluation without temporal leakage, baseline comparisons, versioned Ridge regression artifacts, input validation gates, and validated HTTP endpoints. | **P99 Latency < 10ms**, +18% $R^2$ vs Baseline |
-
----
-
-## 🔄 End-to-End Pipeline Architecture
-
-```mermaid
-flowchart LR
-  subgraph Ingestion ["Ingestion & Verification"]
-    A[NYC 311 API / Replay] --> B[Bronze Batch + SHA-256 Manifest]
-    B --> C{ContractWatch Quality Gate}
-  end
-
-  subgraph QuarantineZone ["Quarantine"]
-    C -->|Invalid / Drift| Q[Dead-Letter Table + Reason Codes]
-  end
-
-  subgraph Processing ["Conformed Warehouse"]
-    C -->|Valid Batch| D[(Silver SQLite: Keyed Upsert)]
-    D --> E[Gold Daily SLA Metrics View]
-    D --> F[Run Audit & Lineage Ledger]
-  end
-
-  subgraph Serving ["Serving & Observability"]
-    E --> G[Live Interactive Web Showcase]
-  end
-
-  style Ingestion fill:#111827,stroke:#2dd4bf,stroke-width:1px
-  style Processing fill:#111827,stroke:#3b82f6,stroke-width:1px
-  style QuarantineZone fill:#111827,stroke:#f43f5e,stroke-width:1px
-  style Serving fill:#111827,stroke:#8b5cf6,stroke-width:1px
-```
-
----
-
-## ⚡ 1-Minute Quickstart
+## Run it
 
 Run directly from the repository root (Python 3.11+):
 
@@ -84,66 +45,35 @@ python scripts/verify.py
 # 4. Ingest synthetic operational data through CivicFlow
 python -m civicflow --input examples/requests.jsonl
 
-# 5. Verify 100% idempotency (0 inserts, 3 unchanged)
+# 5. Load the same file again (0 inserts, 3 unchanged)
 python -m civicflow --input examples/requests.jsonl
 
 # 6. Audit schema against data contract
 python -m contractwatch examples/requests.jsonl --contract contracts/nyc311.json
 
-# 7. Test Transactional Outbox CDC and crash recovery
+# 7. Run the outbox and crash recovery demo
 python -m ledgerstream
 ```
 
----
+`tests/` has 63 unit tests. GitHub Actions runs them on Python 3.11, 3.12 and 3.13.
 
-## 📊 Deep-Dive: Core Systems
+## Rebuild the page
 
-### 1. CivicFlow: Resilient Medallion Ingestion
-- **Bronze Layer:** Raw JSONL payloads stored with SHA-256 digests and ingestion timestamps.
-- **Silver Layer:** Keyed transactional upserts compare incoming record content hashes with existing state. Matches produce zero disk writes; status updates (e.g. `Open` $\rightarrow$ `Closed`) update in place with sub-second resolution delta calculations.
-- **Quality Gate:** Batches with $>5\%$ malformed rows are atomically rejected, preserving silver warehouse integrity.
-- **Gold Layer:** Pre-computed views calculate daily service volume, mean resolution times per agency, and borough distributions.
+`index.html` is one self-contained file built from `web/`. Edit the source in `web/src`, not `index.html`.
 
-### 2. ContractWatch: Schema Drift Prevention
-- Evaluates incoming payloads against declarative JSON schemas.
-- Distinguishes between non-breaking additions and breaking type mutations (e.g. string $\rightarrow$ numeric).
-- Computes empirical null fractions and triggers alerts if missingness thresholds exceed contract limits.
+```bash
+python scripts/export_site_data.py   # recalculates the page's data from evidence/
+cd web
+npm install
+npm run build     # writes ../index.html
+```
 
-### 3. AWSFlow: Cloud Ingestion & Partition Projection
-- Demonstrates serverless lakehouse design on AWS (S3, EventBridge, SQS, Lambda).
-- Employs **Athena Partition Projection** on date and hour dimensions, eliminating costly Glue Crawler runs and metadata bottlenecks.
-- Uses a **commit-last manifest architecture**: partition files are written first, and the batch manifest is published last, guaranteeing atomic visibility to query engines.
+Third-party components and fonts are listed in [web/THIRD_PARTY.md](web/THIRD_PARTY.md).
 
-### 4. LedgerStream: Transactional Outbox Pattern
-- Solves the distributed dual-write problem: writes domain state and outbox events in a single local database transaction.
-- Downstream projection processes events monotonically using receipt ledgers.
-- Replaying historical events results in an exact no-op, preserving aggregate financial metric accuracy.
-- Retains soft-delete tombstones to protect against late-arriving out-of-order updates resurrecting deleted entities.
+The page's demos are TypeScript versions of the Python rules, in `web/src/ports.ts`. When the page loads, it checks its DemandServe predictions against the saved ones.
 
-### 5. DemandServe: Leakage-Free ML Serving
-- Real-world bicycle sharing demand prediction pipeline evaluated on historical UCI data.
-- Enforces strict chronological train/test boundaries to eliminate lookahead bias.
-- Standardizes feature matrices using strictly prior statistics.
-- Lightweight HTTP inference server with input range validation and P99 latency $<10\text{ms}$.
+## Author
 
----
+Kartikeya Rana, Applied Data Science at Penn State (graduating December 2026)
 
-## 🛠️ Tech Stack & Disciplines
-
-- **Languages:** Python (3.11, 3.12, 3.13), SQL (ANSI, SQLite WAL, PostgreSQL dialect)
-- **Data Engineering:** Medallion Architecture (Bronze/Silver/Gold), Change Data Capture (CDC), Transactional Outbox, Idempotent Upserts, Dead-Letter Quarantine (DLQ)
-- **Cloud & Infrastructure:** AWS (S3, Lambda, SQS, EventBridge, Athena, Glue Data Catalog, CloudFormation), Docker, GitHub Actions (CI/CD)
-- **Data Quality & Testing:** Data Contracts, Schema Drift Detection, Nullity Profiling, Python `unittest` (63/63 passing)
-- **Frontend & Visualization:** HTML5, Tailwind CSS, Chart.js, JetBrains Mono typography
-
----
-
-## 👤 Author & Contact
-
-**Kartikeya Rana**  
-*Data Engineer & Distributed Systems Specialist*  
-Penn State University — B.S. in Applied Data Science (Dec 2026)  
-- **Email:** [kartikeyarana2004@gmail.com](mailto:kartikeyarana2004@gmail.com)  
-- **LinkedIn:** [linkedin.com/in/kartikeyarana2004](https://linkedin.com/in/kartikeyarana2004)  
-- **GitHub:** [github.com/Kartikeya-Rana-2004](https://github.com/Kartikeya-Rana-2004)  
-- **Market Forecasting Engine:** [Live Time-Series Dashboard](https://kartikeya-rana-2004.github.io/market-trend-forecast/)
+[LinkedIn](https://linkedin.com/in/kartikeyarana2004) · [GitHub](https://github.com/Kartikeya-Rana-2004) · [kartikeyarana2004@gmail.com](mailto:kartikeyarana2004@gmail.com)
