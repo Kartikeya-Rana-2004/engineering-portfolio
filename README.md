@@ -1,6 +1,6 @@
 # Data engineering portfolio
 
-Five small Python systems, each built around one way data pipelines go wrong: repeated files, broken rows, lost messages, half-written batches and models that look better than they are.
+Five small Python systems, each built around one way data pipelines go wrong: repeated files, broken rows, lost messages, half-written batches and models that look better than they are. SignalWorks adds a lab that replays those failures step by step.
 
 **[Try them in your browser](https://kartikeya-rana-2004.github.io/engineering-portfolio/)**
 
@@ -9,6 +9,7 @@ Five small Python systems, each built around one way data pipelines go wrong: re
 | [CivicFlow](docs/civicflow.md) | Records repeat, change and arrive broken | Stores raw files, rejects bad rows with a reason, and updates only what changed |
 | [ContractWatch](docs/contractwatch.md) | A supplier changes a file without warning | Checks rows against a versioned contract and exits with an error when they don't match |
 | [LedgerStream](docs/ledgerstream.md) | A database saves but its message is lost | Saves each change and its event in one transaction, then applies events once |
+| [SignalWorks](docs/signalworks.md) | Failures are hard to explain or repeat | Records eight crash, replay and bad-record experiments on LedgerStream, and plays them back in an illustrated page |
 | [AWSFlow](docs/awsflow.md) | A cloud job stops halfway | Writes a completion marker last, so readers skip unfinished batches |
 | [DemandServe](docs/demandserve.md) | A model is tested on data it shouldn't have seen | Splits by date, compares with simple guesses, and serves predictions over HTTP |
 
@@ -36,7 +37,7 @@ Run directly from the repository root (Python 3.11+):
 # 1. Install optional ML serving dependency
 pip install -r requirements-ml.txt
 
-# 2. Run the complete automated test suite (63 unit tests across all 5 systems)
+# 2. Run the complete automated test suite (71 unit tests)
 python -m unittest discover -s tests -v
 
 # 3. Execute offline verification and export audit evidence
@@ -55,7 +56,16 @@ python -m contractwatch examples/requests.jsonl --contract contracts/nyc311.json
 python -m ledgerstream
 ```
 
-`tests/` has 63 unit tests. GitHub Actions runs them on Python 3.11, 3.12 and 3.13.
+`tests/` has 71 unit tests. GitHub Actions runs them on Python 3.11, 3.12 and 3.13.
+
+## SignalWorks reliability lab
+
+```bash
+python scripts/verify_signalworks.py
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000/demos/signalworks/`. The page replays recorded local SQLite runs on synthetic data. It doesn't run Python in the browser. The [case study](docs/signalworks.md) covers the source, evidence, controls and limits.
 
 ## Rebuild the page
 
