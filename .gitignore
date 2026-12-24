@@ -7,3 +7,6 @@ data/
 .DS_Store
 
 .superpowers/
+
+# The web page keeps its evidence here
+!web/src/data/
