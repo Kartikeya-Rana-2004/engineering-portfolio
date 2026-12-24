@@ -5,3 +5,6 @@ data/
 *.sqlite*
 .env
 .DS_Store
+
+# The web page keeps its evidence here
+!web/src/data/
