@@ -34,9 +34,9 @@ export function Hero() {
         // First load: dots arrive. Replay: a sweep passes and they stay put.
         const size = run === 0 ? near : t < 1 && near > 0 && near < 1 ? 1.35 : 1;
         if (!size) continue;
-        g.fillStyle = "#121210"; g.beginPath(); g.arc(c * gap + gap / 2, y * gap + gap / 2, r * size, 0, 7); g.fill();
+        g.fillStyle = "#ffcd1c"; g.beginPath(); g.arc(c * gap + gap / 2, y * gap + gap / 2, r * size, 0, 7); g.fill();
       }
-      g.fillStyle = "#c4290a";
+      g.fillStyle = "#ff7350";
       if (t > 0.6 || run > 0) for (const i of [0, 1]) { g.beginPath(); g.arc(8 + i * 22, h - 10, 7, 0, 7); g.fill(); }
       if (t < 1) frame = requestAnimationFrame(draw);
     };

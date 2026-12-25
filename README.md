@@ -74,6 +74,6 @@ The page's demos are TypeScript versions of the Python rules, in `web/src/ports.
 
 ## Author
 
-Kartikeya Rana, Applied Data Science at Penn State (graduating December 2026)
+Kartikeya Rana, Applied Data Science, Penn State (graduated December 2026)
 
 [LinkedIn](https://linkedin.com/in/kartikeyarana2004) · [GitHub](https://github.com/Kartikeya-Rana-2004) · [kartikeyarana2004@gmail.com](mailto:kartikeyarana2004@gmail.com)

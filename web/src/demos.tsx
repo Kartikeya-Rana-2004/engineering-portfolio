@@ -111,9 +111,9 @@ export function DemandDemo() {
         <button type="button" className="btn mt-5" disabled={yesterday === null} onClick={() => setYesterday(null)}>Use the real count</button>
       </div>
       <div>
-        <div className="mb-3 flex flex-wrap gap-x-6"><strong>Daily rentals, Aug to Dec 2012</strong><span className="flex items-center gap-2"><i className="h-[3px] w-5 bg-[#aeaea6]" />Actual</span><span className="flex items-center gap-2"><i className="h-[3px] w-5 bg-(--ink)" />Predicted</span></div>
-        <EvilLineChart data={chart} config={{ actual: { label: "Actual", colors: { light: ["#aeaea6"] } }, predicted: { label: "Predicted", colors: { light: ["#121210"] } } }} className="h-80 w-full" curveType="linear">
-          <Grid /><XAxis dataKey="day" minTickGap={50} fontSize={15} /><YAxis width={52} fontSize={15} tickFormatter={int} /><Tooltip />
+        <div className="mb-3 flex flex-wrap gap-x-6"><strong>Daily rentals, Aug to Dec 2012</strong><span className="flex items-center gap-2"><i className="h-[3px] w-5 bg-(--pale)" />Actual</span><span className="flex items-center gap-2"><i className="h-[3px] w-5 bg-(--taxi)" />Predicted</span></div>
+        <EvilLineChart data={chart} config={{ actual: { label: "Actual", colors: { light: ["#85857c"], dark: ["#85857c"] } }, predicted: { label: "Predicted", colors: { light: ["#ffcd1c"], dark: ["#ffcd1c"] } } }} className="h-80 w-full" curveType="linear">
+          <Grid /><XAxis dataKey="day" minTickGap={50} fontSize={15} tick={{ fill: "var(--soft)" }} /><YAxis width={60} fontSize={15} tick={{ fill: "var(--soft)" }} tickFormatter={int} /><Tooltip />
           <Line dataKey="actual" strokeWidth={2.5} strokeVariant="solid" /><Line dataKey="predicted" strokeWidth={2} strokeVariant="solid" />
         </EvilLineChart>
       </div>

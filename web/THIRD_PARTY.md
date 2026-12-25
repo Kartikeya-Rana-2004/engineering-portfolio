@@ -18,7 +18,7 @@ The other packages are in `package.json`, each with its own licence.
 
 ## Motion recipes
 
-Text changes follow the recipes at [transitions.dev](https://transitions.dev), which are free to use.
+Text changes, the project menu and its moving highlight follow the recipes at [transitions.dev](https://transitions.dev), which are free to use.
 
 ## Font, SIL Open Font License 1.1
 
