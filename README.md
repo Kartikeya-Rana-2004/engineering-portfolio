@@ -2,7 +2,7 @@
 
 Five small Python systems, each built around one way data pipelines go wrong: repeated files, broken rows, lost messages, half-written batches and models that look better than they are.
 
-**[Try them in your browser](https://kartikeya-rana-2004.github.io/engineering-portfolio/)**
+**[Try them in your browser](https://kartikeya-rana.kartikeya-rana-portfolio.workers.dev/)**
 
 | Project | Problem | What it does |
 | :--- | :--- | :--- |
@@ -68,21 +68,6 @@ python scripts/deep_checks.py --rows data/bronze/BATCH_ID/records.jsonl
 ```
 
 `tests/` has 93 unit tests. GitHub Actions runs them on Python 3.11, 3.12 and 3.13.
-
-## Rebuild the page
-
-`index.html` is one self-contained file built from `web/`. Edit the source in `web/src`, not `index.html`.
-
-```bash
-python scripts/export_site_data.py   # recalculates the page's data from evidence/
-cd web
-npm install
-npm run build     # writes ../index.html
-```
-
-Third-party components and fonts are listed in [web/THIRD_PARTY.md](web/THIRD_PARTY.md).
-
-The page's demos are TypeScript versions of the Python rules, in `web/src/ports.ts`. When the page loads, it checks its DemandServe predictions against the saved ones.
 
 ## Author
 
