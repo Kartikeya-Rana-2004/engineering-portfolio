@@ -45,7 +45,7 @@ Run directly from the repository root (Python 3.11+):
 # 1. Install optional ML serving dependency
 pip install -r requirements-ml.txt
 
-# 2. Run the complete automated test suite (81 unit tests across all 5 systems)
+# 2. Run the complete automated test suite (93 unit tests across all 5 systems)
 python -m unittest discover -s tests -v
 
 # 3. Execute offline verification and export audit evidence
@@ -67,7 +67,7 @@ python -m ledgerstream
 python scripts/deep_checks.py --rows data/bronze/BATCH_ID/records.jsonl
 ```
 
-`tests/` has 81 unit tests. GitHub Actions runs them on Python 3.11, 3.12 and 3.13.
+`tests/` has 93 unit tests. GitHub Actions runs them on Python 3.11, 3.12 and 3.13.
 
 ## Rebuild the page
 

@@ -23,6 +23,8 @@ def validate_contract(contract):
             raise ValueError("only gte comparisons supported")
         if any(comparison.get(k) not in contract["fields"] for k in ("left", "right")):
             raise ValueError("comparison references an unknown field")
+    if any(name not in contract["fields"] for name in contract.get("unique", [])):
+        raise ValueError("unique references an unknown field")
     return contract
 
 
@@ -106,8 +108,16 @@ def check(rows, contract):
     validate_contract(contract)
     accepted, rejected = [], []
     reasons = Counter()
+    seen = {name: set() for name in contract.get("unique", [])}
     for index, row in enumerate(rows):
         errors = validate(row, contract)
+        for name, values in seen.items():
+            value = row.get(name) if isinstance(row, dict) else None
+            if value in (None, "") or isinstance(value, (dict, list)):
+                continue
+            if value in values:
+                errors.append(f"{name}:duplicate")
+            values.add(value)
         if errors:
             rejected.append({"index": index, "errors": errors, "record": row})
             reasons.update(errors)

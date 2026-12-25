@@ -1,0 +1,15 @@
+{
+  "name": "nyc311-batch-v1",
+  "unknown_fields": "reject",
+  "fields": {
+    "unique_key": {"type": "string", "required": true},
+    "created_date": {"type": "timestamp", "required": true},
+    "closed_date": {"type": "timestamp"},
+    "agency": {"type": "string", "required": true},
+    "complaint_type": {"type": "string", "required": true},
+    "borough": {"type": "string", "required": true, "enum": ["BRONX", "BROOKLYN", "MANHATTAN", "QUEENS", "STATEN ISLAND", "Unspecified"]},
+    "status": {"type": "string", "required": true, "enum": ["Assigned", "Closed", "In Progress", "Open", "Pending", "Started"]}
+  },
+  "unique": ["unique_key"],
+  "comparisons": [{"left": "closed_date", "right": "created_date", "op": "gte"}]
+}

@@ -1,4 +1,4 @@
-"""Run the history, fault-search, crash and monitoring checks, and save what happened.
+"""Run the history, breakage, fault-search, crash and monitoring checks, and save what happened.
 
     python scripts/deep_checks.py --rows requests.json [--warehouse out.sqlite] [--cases out.json]
 
@@ -21,6 +21,7 @@ from awsflow.simulate import BUCKET, LocalQueue, LocalS3, crash_everywhere, crea
 from awsflow.worker import encode_jsonl
 from civicflow.history import as_of, audit, load_snapshot, moment, open_history
 from civicflow.pipeline import FIELDS
+from contractwatch.breakages import measure
 from contractwatch.core import check
 from demandserve.monitor import from_evaluation, replay
 from ledgerstream import chaos
@@ -111,6 +112,9 @@ def main():
         args.warehouse.unlink(missing_ok=True)
     save = lambda name, value: (ROOT / "evidence" / name).write_text(json.dumps(value, indent=2) + "\n", encoding="utf8")
     save("civicflow-history.json", history(rows, args.final, args.warehouse))
+    batch = json.loads((ROOT / "contracts/nyc311-batch.json").read_text())
+    save("contractwatch-breakages.json", {"execution": "12 kinds of damage done on purpose to real NYC 311 rows, one file of 500 at a time",
+         "columns": ["files where something was noticed", "wrong rows loaded", "wrong rows made"], **measure(rows, batch)})
     with contextlib.redirect_stdout(io.StringIO()):
         crash_report, plans = crashes(rows)
     save("awsflow-crash-points.json", crash_report)
