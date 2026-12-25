@@ -12,6 +12,17 @@ An operations team wants daily request counts and closure-time summaries from NY
 6. Persist rejected rows and a run audit in the same warehouse transaction.
 7. Expose daily request/closure counts and average closure hours through a SQL view; export an offline HTML dashboard.
 
+## History
+
+`civicflow/history.py` keeps every version of a request instead of overwriting it (a type 2 slowly changing dimension). Each version has `valid_from` and `valid_to`, and `as_of(connection, when)` returns what the warehouse knew at that moment.
+
+- A unique index allows one current version per request, so the database itself refuses a double count.
+- Loading the same snapshot twice changes nothing. A snapshot older than the latest one is refused.
+- A crash part way through a load rolls the whole load back.
+- A missing row is closed only when the caller says the extract is complete. A partial extract is never read as a deletion.
+
+This is a separate table from the `python -m civicflow` warehouse, which still keeps only the latest version. `evidence/civicflow-history.json` has a saved run.
+
 ## Recovery commands
 
 Replay a failed or interrupted download batch after inspecting/fixing the cause:

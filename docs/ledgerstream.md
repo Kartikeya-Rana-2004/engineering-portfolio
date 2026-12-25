@@ -37,6 +37,12 @@ The demo creates two real SQLite databases in a temporary folder, emits four syn
 - Delete tombstones preserve version ordering and prevent a stale upsert from resurrecting a deleted order.
 - Aggregate SQL view reflects the current nondeleted orders, rather than adding revenue every time an event is replayed.
 
+## Fault search
+
+`ledgerstream/chaos.py` turns a seed into a schedule of order changes, crashes, repeated deliveries and out-of-order deliveries. It plays the schedule, lets the system finish its work, and compares both sides. When a schedule fails, it removes steps until only the ones that cause the failure are left.
+
+It runs three designs through the same kind of faults. LedgerStream is the real code on two SQLite files. The other two are small in-memory models of common shortcuts. One test breaks `Projection` on purpose and checks that the search notices.
+
 ## Guarantees and limits
 
 Replay-safe projection is scoped to this one transactional SQLite sink. It is not an exactly-once guarantee across external services. Event receipt retention is unbounded in this demo; production needs a retention/replay policy. Invalid events are intentionally consumed into a dead-letter table; correcting one requires a new higher-sequence event, not rewriting history.

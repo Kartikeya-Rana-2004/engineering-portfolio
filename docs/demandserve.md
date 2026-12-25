@@ -53,7 +53,17 @@ Full [evaluation and daily predictions](../evidence/demandserve-evaluation.json)
 
 This historical demo refuses prediction dates more than 366 days after its training cutoff. It cannot responsibly forecast 2026 demand using this old artifact. Retrain on current data before contemporary use.
 
-The standard-library HTTP server is a local prototype: no public hosting, authentication, TLS termination, production load testing, or autoscaling is claimed. There is no prediction interval or calibrated uncertainty estimate. The linear model cannot represent all disruptions or nonlinear weather effects. Historical rental count is observed demand under system conditions, not unconstrained demand.
+The standard-library HTTP server is a local prototype: no public hosting, authentication, TLS termination, production load testing, or autoscaling is claimed. The HTTP service returns a single number. Ranges come only from the offline monitor described below. The linear model cannot represent all disruptions or nonlinear weather effects. Historical rental count is observed demand under system conditions, not unconstrained demand.
+
+## Monitoring
+
+`demandserve/monitor.py` replays the saved predictions in date order. Each decision uses only earlier days.
+
+- **Range:** adaptive conformal intervals. The range widens after a miss and narrows after a hit, aiming at a chosen share of days.
+- **Alarm:** one day far outside the usual error, or errors that lean the same way for several days.
+- **Fallback:** after an alarm it serves yesterday's count, until the model has been at least as good for a week.
+
+The settings are defaults and weren't tuned on these days. The monitor isn't connected to the HTTP service.
 
 ## Dataset attribution
 

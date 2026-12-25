@@ -6,11 +6,11 @@ Five small Python systems, each built around one way data pipelines go wrong: re
 
 | Project | Problem | What it does |
 | :--- | :--- | :--- |
-| [CivicFlow](docs/civicflow.md) | Records repeat, change and arrive broken | Stores raw files, rejects bad rows with a reason, and updates only what changed |
+| [CivicFlow](docs/civicflow.md) | Records repeat, change and arrive broken | Stores raw files, rejects bad rows with a reason, updates only what changed, and can keep every old version |
 | [ContractWatch](docs/contractwatch.md) | A supplier changes a file without warning | Checks rows against a versioned contract and exits with an error when they don't match |
-| [LedgerStream](docs/ledgerstream.md) | A database saves but its message is lost | Saves each change and its event in one transaction, then applies events once |
-| [AWSFlow](docs/awsflow.md) | A cloud job stops halfway | Writes a completion marker last, so readers skip unfinished batches |
-| [DemandServe](docs/demandserve.md) | A model is tested on data it shouldn't have seen | Splits by date, compares with simple guesses, and serves predictions over HTTP |
+| [LedgerStream](docs/ledgerstream.md) | A database saves but its message is lost | Saves each change and its event in one transaction, then applies events once. A fault search tries to break it |
+| [AWSFlow](docs/awsflow.md) | A cloud job stops halfway | Writes a completion marker last, so readers skip unfinished batches. A simulator kills the worker at every step |
+| [DemandServe](docs/demandserve.md) | A model is tested on data it shouldn't have seen | Splits by date, compares with simple guesses, serves predictions over HTTP, and watches them for failures |
 
 ## Results
 
@@ -28,6 +28,15 @@ All of these come from saved runs in [`evidence/`](evidence/).
 
 The model has fewer very large misses. Its average miss is slightly worse than repeating yesterday's count.
 
+### Trying to break them
+
+`scripts/deep_checks.py` puts the systems through failures and saves what happened.
+
+- **CivicFlow history:** 43 loads of the same 12,000 requests left 20,276 versions. Every one of the 42 earlier moments could be rebuilt exactly. New York doesn't publish old copies, so the past loads are rebuilt from the times each request was opened and closed.
+- **LedgerStream fault search:** 600 random schedules of crashes, repeats and late messages, and the two databases agreed after every one. A simple "save, then send" model failed 1,100 of 2,000, and one that adds up every message failed 1,766 of 2,000.
+- **AWSFlow crash points:** the worker was killed before each of its five writes. Reading the folder directly showed unfinished data. The committed view never did, and every retry ended with identical files.
+- **DemandServe monitoring:** its 90% ranges held on 89.6% of 115 days, and it raised an alarm on the day Hurricane Sandy cut rentals to 22. Falling back to yesterday's count after an alarm lowered the average miss from 968.0 to 910.7. Always using yesterday's count gives 928.3. That is a small gain on one stretch of days, not proof.
+
 ## Run it
 
 Run directly from the repository root (Python 3.11+):
@@ -36,7 +45,7 @@ Run directly from the repository root (Python 3.11+):
 # 1. Install optional ML serving dependency
 pip install -r requirements-ml.txt
 
-# 2. Run the complete automated test suite (63 unit tests across all 5 systems)
+# 2. Run the complete automated test suite (81 unit tests across all 5 systems)
 python -m unittest discover -s tests -v
 
 # 3. Execute offline verification and export audit evidence
@@ -53,9 +62,12 @@ python -m contractwatch examples/requests.jsonl --contract contracts/nyc311.json
 
 # 7. Run the outbox and crash recovery demo
 python -m ledgerstream
+
+# 8. Repeat the failure checks on a file of NYC 311 requests (about a minute)
+python scripts/deep_checks.py --rows data/bronze/BATCH_ID/records.jsonl
 ```
 
-`tests/` has 63 unit tests. GitHub Actions runs them on Python 3.11, 3.12 and 3.13.
+`tests/` has 81 unit tests. GitHub Actions runs them on Python 3.11, 3.12 and 3.13.
 
 ## Rebuild the page
 

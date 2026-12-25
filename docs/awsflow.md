@@ -64,6 +64,10 @@ See [offline evidence](../evidence/awsflow-offline-verification.json), [SDK evid
 - Outputs are gzip JSONL, not Parquet. This avoids Lambda dependency packaging and keeps the demo bounded; larger analytics workloads should compact to Parquet and use Glue/Spark or another batch engine.
 - This is a bounded batch pipeline, not a high-volume streaming service. It has no VPC/NAT gateway, EMR cluster, Redshift cluster, or scheduled source polling.
 
+## Crash simulator
+
+`awsflow/simulate.py` runs the real worker against local stand-ins for S3 and SQS. The queue hides a message while it is being worked on, brings it back if the worker dies, and moves it to a dead-letter queue after three tries. `crash_everywhere` kills the worker before each write in turn and records what a direct reader and a commit-aware reader would see. Nothing contacts AWS.
+
 ## Official references
 
 - [S3 events with EventBridge](https://docs.aws.amazon.com/AmazonS3/latest/userguide/enable-event-notifications-eventbridge.html)

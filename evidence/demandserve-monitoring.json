@@ -1,0 +1,108 @@
+{
+  "execution": "saved test predictions replayed in order; each day uses only earlier days",
+  "always_yesterday_error": 928.3,
+  "runs": {
+    "0.8": {
+      "days": 115,
+      "target_coverage": 0.8,
+      "coverage": 0.783,
+      "average_width": 3144.8,
+      "alarms": 10,
+      "fallback_days": 51,
+      "model_error": 968.0,
+      "served_error": 910.7
+    },
+    "0.9": {
+      "days": 115,
+      "target_coverage": 0.9,
+      "coverage": 0.896,
+      "average_width": 5698.8,
+      "alarms": 10,
+      "fallback_days": 51,
+      "model_error": 968.0,
+      "served_error": 910.7
+    },
+    "0.95": {
+      "days": 115,
+      "target_coverage": 0.95,
+      "coverage": 0.948,
+      "average_width": 6947.0,
+      "alarms": 10,
+      "fallback_days": 51,
+      "model_error": 968.0,
+      "served_error": 910.7
+    }
+  },
+  "alarms": [
+    {
+      "date": "2012-09-18",
+      "alarm": "spike",
+      "score": -5.15,
+      "actual": 4073,
+      "predicted": 6901.168
+    },
+    {
+      "date": "2012-10-02",
+      "alarm": "spike",
+      "score": -4.31,
+      "actual": 4639,
+      "predicted": 6668.116
+    },
+    {
+      "date": "2012-10-07",
+      "alarm": "spike",
+      "score": -5.86,
+      "actual": 3510,
+      "predicted": 6832.001
+    },
+    {
+      "date": "2012-10-28",
+      "alarm": "spike",
+      "score": -4.84,
+      "actual": 4459,
+      "predicted": 6635.192
+    },
+    {
+      "date": "2012-10-29",
+      "alarm": "spike",
+      "score": -10.46,
+      "actual": 22,
+      "predicted": 5571.833
+    },
+    {
+      "date": "2012-10-30",
+      "alarm": "spike",
+      "score": -5.99,
+      "actual": 1096,
+      "predicted": 4236.323
+    },
+    {
+      "date": "2012-11-22",
+      "alarm": "spike",
+      "score": -5.24,
+      "actual": 2425,
+      "predicted": 5443.071
+    },
+    {
+      "date": "2012-12-22",
+      "alarm": "spike",
+      "score": -4.25,
+      "actual": 1749,
+      "predicted": 4631.277
+    },
+    {
+      "date": "2012-12-24",
+      "alarm": "spike",
+      "score": -4.17,
+      "actual": 920,
+      "predicted": 3849.042
+    },
+    {
+      "date": "2012-12-27",
+      "alarm": "lean",
+      "score": -1.3,
+      "actual": 2114,
+      "predicted": 3260.904
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "execution": "ledgerstream runs the real SQLite outbox and projection; the other two are small in-memory models of common designs",
+  "steps_per_schedule": 14,
+  "designs": [
+    {
+      "design": "dual_write",
+      "schedules": 2000,
+      "disagreed": 1100,
+      "first_failing_seed": 0,
+      "shortest_cause": [
+        [
+          "save_crash",
+          3,
+          5000
+        ]
+      ],
+      "result": {
+        "agrees": false,
+        "source": 5000,
+        "sink": 0
+      }
+    },
+    {
+      "design": "at_least_once",
+      "schedules": 2000,
+      "disagreed": 1766,
+      "first_failing_seed": 0,
+      "shortest_cause": [
+        [
+          "save",
+          1,
+          2000
+        ],
+        [
+          "deliver_again",
+          2,
+          0
+        ]
+      ],
+      "result": {
+        "agrees": false,
+        "source": 2000,
+        "sink": 4000
+      }
+    },
+    {
+      "design": "ledgerstream",
+      "schedules": 600,
+      "disagreed": 0
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "execution": "real worker code against local stand-ins for S3 and SQS; not deployed to AWS",
+  "writes": 5,
+  "rows": 11998,
+  "cases": [
+    {
+      "killed_before": "quarantine/eaffa17ed2ee7f5cf95668374d2519f230ec9504ff6730ffad70f0874fab5654.jsonl",
+      "outcome": "killed",
+      "rows_seen_directly": 0,
+      "rows_seen_committed": 0,
+      "retry": "done",
+      "identical_after_retry_and_duplicate": true
+    },
+    {
+      "killed_before": "silver/dt=2025-01-01/eaffa17ed2ee7f5cf95668374d2519f230ec9504ff6730ffad70f0874fab5654.jsonl.gz",
+      "outcome": "killed",
+      "rows_seen_directly": 0,
+      "rows_seen_committed": 0,
+      "retry": "done",
+      "identical_after_retry_and_duplicate": true
+    },
+    {
+      "killed_before": "silver/dt=2025-01-02/eaffa17ed2ee7f5cf95668374d2519f230ec9504ff6730ffad70f0874fab5654.jsonl.gz",
+      "outcome": "killed",
+      "rows_seen_directly": 10872,
+      "rows_seen_committed": 0,
+      "retry": "done",
+      "identical_after_retry_and_duplicate": true
+    },
+    {
+      "killed_before": "audit/eaffa17ed2ee7f5cf95668374d2519f230ec9504ff6730ffad70f0874fab5654.json",
+      "outcome": "killed",
+      "rows_seen_directly": 11998,
+      "rows_seen_committed": 0,
+      "retry": "done",
+      "identical_after_retry_and_duplicate": true
+    },
+    {
+      "killed_before": "commits/eaffa17ed2ee7f5cf95668374d2519f230ec9504ff6730ffad70f0874fab5654.json",
+      "outcome": "killed",
+      "rows_seen_directly": 11998,
+      "rows_seen_committed": 0,
+      "retry": "done",
+      "identical_after_retry_and_duplicate": true
+    }
+  ],
+  "partial_reads_direct": 1,
+  "partial_reads_committed": 0,
+  "recovered": 5
+}
